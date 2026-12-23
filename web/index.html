@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grounded · Policy checker</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <header><nav>
+    <div class="brand"><img src="/mark.svg" width="34" height="34" alt="">Grounded</div>
+    <button id="guide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.4 1.6L12 13v.5M12 17h.01"/></svg>How it works</button>
+    <a href="https://github.com/kamesh0904/grounded-or-not" target="_blank" rel="noopener">GitHub<svg viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+  </nav></header>
+  <main>
+    <div class="intro">
+      <div><h1>Check an AI answer</h1>
+      <p>See which claims your reference supports, contradicts or leaves unverified.</p></div>
+      <label class="sample">Example <select id="example"></select></label>
+    </div>
+    <form>
+      <div class="editors">
+        <label><span><svg viewBox="0 0 24 24"><path d="M14 3H5v18h14V8zM14 3v5h5M9 12h6M9 16h4"/></svg>Reference document</span>
+          <textarea id="reference" placeholder="Paste your policy or reference text…" required maxlength="20000" spellcheck="false"></textarea>
+        </label>
+        <label><span><svg viewBox="0 0 24 24"><path d="M6 4h12q3 0 3 3v9q0 3-3 3H9l-6 3V7q0-3 3-3zM8 10h8M8 14h5"/></svg>AI answer</span>
+          <textarea id="answer" placeholder="Paste the answer you want to check…" required maxlength="5000" spellcheck="false"></textarea>
+        </label>
+      </div>
+      <div class="actions">
+        <small><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 15v2"/></svg>Text stays in your browser</small>
+        <button type="button" id="clear">Clear</button>
+        <button class="primary">Check answer<svg viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+      </div>
+    </form>
+    <p role="alert" id="error"></p>
+    <section aria-live="polite" id="report">
+      <div class="summary"><h2>Claim breakdown</h2><span id="count"></span>
+        <button id="copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4V3h11v2"/></svg><span>Copy JSON</span></button>
+      </div>
+      <div class="table">
+        <div class="row head"><div>Claim</div><div>Verdict</div><div>Reference evidence</div></div>
+        <div id="claims"></div>
+      </div>
+      <div id="missing" hidden></div>
+    </section>
+  </main>
+  <dialog>
+    <button id="close" aria-label="Close">×</button>
+    <h2>How it works</h2>
+    <p>Use short statements with one fact per sentence. The checker splits on sentences, new lines, semicolons and some conjunctions.</p>
+    <p><b>Supported</b> means the words match in order after simple changes like treating “working days” as “business days”.</p>
+    <p><b>Contradicted</b> flags a reversed negation or a changed number in otherwise matching text.</p>
+    <p><b>Unsupported</b> means the checker found no match. A paraphrase can still be correct. Review any suggested passage yourself.</p>
+    <p>Start a reference line with <code>[required]</code> to flag any statement on that line that the answer fails to support.</p>
+  </dialog>
+</body>
+</html>
