@@ -1,3 +1,4 @@
+// Original rules-only checker, kept for comparison with the Python implementation.
 // Periods in prices have no following space. A numbered list marker may
 // appear by itself after splitting, so discard those markers as well.
 function statements(text) {

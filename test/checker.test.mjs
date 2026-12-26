@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { check } from '../web/checker.mjs';
+import { check } from '../baseline/checker.mjs';
 import { examples } from '../web/examples.mjs';
 
 const expected = {

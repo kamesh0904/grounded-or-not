@@ -14,6 +14,8 @@ python run.py
 
 The first run installs [dependencies](requirements.txt) in `.venv` and downloads about 96 MB of model files into `.models`. This can take several minutes. Later runs work offline. No API key or GPU is needed.
 
+For a quick code review, start with [`check` and `decide`](checker.py). To try the original [rules-only baseline](baseline/checker.mjs) without downloads, run `node cli.mjs` with Node.js 22+.
+
 | Task | Command |
 | --- | --- |
 | Start the [local demo](http://127.0.0.1:5173) | `python run.py serve` |
@@ -44,19 +46,25 @@ The hosted demo sends inputs to the checker server. It processes uploads in memo
 
 ## How it works
 
-The CLI and web app both call [`check(reference, answer)`](checker.py). Prefix a policy line with `[required]` to flag missing or misstated facts in the `missing` list.
+The CLI and web app share one Python function. Prefix a policy line with `[required]` to flag missing or misstated facts in the `missing` list.
 
-1. Split text into sentences and some joined clauses. Preserve offsets into the original text for highlighting.
+```text
+app.py  (CLI or HTTP)
+  └─ checker.check(reference, answer)
+       ├─ statements.split  → policy passages and answer claims
+       ├─ checker.decide    → rules first, then model.infer if needed
+       └─ results           → verdicts, evidence and missing facts
+```
+
+1. [Split text](statements.py) into sentences and some joined clauses. Preserve offsets into the original text for highlighting.
 2. Check normalized wording, reversed negations and numeric differences first. Compare equivalent durations like two years and 24 months. Keep calendar months distinct from fixed numbers of days.
-3. Rank passages by shared words and check up to four candidates with a [small DeBERTa model](https://huggingface.co/cross-encoder/nli-deberta-v3-xsmall) running locally through [ONNX Runtime](model.py). The model estimates whether a passage implies, contradicts or says too little about a claim.
+3. Rank passages by Jaccard similarity, the fraction of distinct words shared after removing common words. Check up to four candidates with a [small DeBERTa model](https://huggingface.co/cross-encoder/nli-deberta-v3-xsmall) running locally through [ONNX Runtime](model.py). The model estimates whether a passage implies, contradicts or says too little about a claim. Its score thresholds are heuristics.
 4. For borderline paraphrases, check the meaning in both directions. For a possible contradiction, look for a restriction that applies to the same action. For a changed fee, test whether substituting the policy amount makes the statements equivalent.
-5. For some ambiguous matches, check the surrounding text, then remove the candidate sentence and check again. Only credit that passage when the additional context supports the claim and removing the passage takes away that support. Weak or conflicting evidence goes to review as **unsupported**.
-
-The original JavaScript version remains available with `node cli.mjs` and `node --test`. It runs without downloads and serves as the comparison baseline.
+5. If model matches disagree, return **unsupported** for review. If none qualifies, recheck promising passages with nearby text. Credit a passage only when the context supports the claim and removing that passage takes away the support.
 
 ## How I checked it
 
-I used Codex to build the checker and generate synthetic examples. A separate agent wrote and labelled [90 fresh claims](evaluation/blind.json) across 15 short policies, with 30 claims per verdict. I froze the checker before testing it on these examples. Each claim was evaluated separately against its full policy. The [Python tests](test/) cover splitting, document parsing and evidence highlighting separately.
+I used Codex to build the checker and generate synthetic examples. A separate agent wrote and labelled [90 fresh claims](evaluation/blind.json) across 15 short policies, with 30 claims per verdict. I froze the decision rules before testing them on these examples. Each claim was evaluated separately against its full policy. The [Python tests](test/) cover splitting, document parsing and evidence highlighting separately.
 
 | Checker | Correct | Accuracy | Macro F1 |
 | --- | ---: | ---: | ---: |
@@ -64,11 +72,15 @@ I used Codex to build the checker and generate synthetic examples. A separate ag
 | [Previous Python version](https://github.com/kamesh0904/grounded-or-not/blob/33dc741/checker.py) | 82/90 | 91.1% | 91.2% |
 | Updated Python version | 84/90 | 93.3% | 93.4% |
 
+`python run.py evaluate --baseline` reproduces the first and last rows. The middle row comes from a separate run of commit `33dc741` on the same claims. Run `node --test` for the baseline's own tests.
+
 The update fixed four errors and introduced two. **One of the 28 claims marked supported was wrong.** Both Python versions accepted “The installer leaves all cardboard packaging behind” even though the policy says the installer removes it. The [full report](evaluation/BLIND.md) lists all six errors, class-level precision, recall, F1 and confusion matrices. Real customer answers can have a different mix of claims and errors.
 
 I used the [first development set](evaluation/DEVELOPMENT.md) and [former holdout](evaluation/RESULTS.md) to improve the rules, so both are now development data. The earlier 80% result was on the former holdout. The updated checker gets 42/45 there. Rerun these sets with `python run.py evaluate --dataset cases` or `python run.py evaluate --dataset holdout`.
 
 ## Limitations and next step
+
+An exact wording match returns immediately. If a policy says both “Shipping is free” and “Shipping is not free”, the checker can support either claim. Inconsistent policies need manual review.
 
 A passage with very different vocabulary can fall outside the four candidates. The checker can also miss exceptions spread across paragraphs, misread a table or split a complex sentence incorrectly. A required fact may appear missing when the checker misses its paraphrase.
 

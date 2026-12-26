@@ -2,6 +2,7 @@
 !Dockerfile
 !app.py
 !checker.py
+!statements.py
 !documents.py
 !model.py
 !requirements.txt

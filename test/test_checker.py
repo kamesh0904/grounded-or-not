@@ -1,12 +1,15 @@
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from checker import check
 from evaluate import score
+from model import Scores
+from statements import split
 
 
-class CheckerTests(unittest.TestCase):
+class ExampleTests(unittest.TestCase):
     def test_examples(self):
         examples = Path(__file__).resolve().parents[1] / "web/examples.json"
         expected = {
@@ -25,6 +28,28 @@ class CheckerTests(unittest.TestCase):
                 missing = ["A receipt is required."] if sample["name"] == "Missing fact" else []
                 self.assertEqual(report["missing"], missing)
         self.assertFalse(expected)
+
+
+class DecisionTests(unittest.TestCase):
+    @patch("checker.infer")
+    def test_rules_can_decide_without_loading_the_model(self, infer):
+        report = check("Delivery takes two weeks. Repairs cost $20.",
+                       "Delivery takes 14 days. Repairs cost $30.")
+        outcomes = [(r["verdict"], r["method"]) for r in report["results"]]
+        self.assertEqual(outcomes, [("supported", "rules"), ("contradicted", "rules")])
+        infer.assert_not_called()
+
+    @patch("checker.infer")
+    def test_disagreeing_model_matches_require_review(self, infer):
+        # Hold scores fixed so this tests decision order independent of model weights.
+        support = Scores(contradiction=0.01, entailment=0.98, neutral=0.01)
+        conflict = Scores(contradiction=0.99, entailment=0.01, neutral=0.0)
+        infer.side_effect = [support, conflict, conflict]  # Second pair checked both ways.
+        policy = "Members get free entry. Members do not get free entry."
+        result = check(policy, "Members receive free entry.")["results"][0]
+        self.assertEqual(result["verdict"], "unsupported")
+        self.assertIn("disagree", result["reason"])
+        self.assertIsNone(result["evidence"])
 
     def test_paraphrasing_can_meet_but_negating_cannot_meet_a_requirement(self):
         policy = "[required] A receipt is required for repairs."
@@ -71,6 +96,12 @@ class CheckerTests(unittest.TestCase):
                 self.assertEqual(result["verdict"], expected)
                 self.assertEqual(result["evidence"], policy)
 
+
+class StatementTests(unittest.TestCase):
+    def test_required_marker_ends_at_the_line_break(self):
+        facts = split("[required] Fees apply. Keep the receipt.\nCall support.", policy=True)
+        self.assertEqual([fact.required for fact in facts], [True, True, False])
+
     def test_shared_subject_and_numbered_list(self):
         report = check("[required] 1. Returns are accepted within 30 days.",
                        "1. You can return items within 30 days and get a free replacement.")
@@ -85,6 +116,8 @@ class CheckerTests(unittest.TestCase):
         self.assertEqual(quote, "Delivery costs $4.50.")
         self.assertEqual(quote, result["evidence"])
 
+
+class EvaluationTests(unittest.TestCase):
     def test_metrics_count_false_positives_and_splitting(self):
         cases = [("a", "", "", "supported"), ("b", "", "", "unsupported"), ("c", "", "", "supported")]
         _, metrics, errors = score(cases, [["supported"], ["supported"], ["supported", "supported"]])

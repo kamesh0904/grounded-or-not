@@ -21,7 +21,7 @@ def load_cases(dataset):
 def baseline(cases):
     script = """
         import { readFileSync } from 'node:fs';
-        import { check } from './web/checker.mjs';
+        import { check } from './baseline/checker.mjs';
         const inputs = JSON.parse(readFileSync(0, 'utf8'));
         const outputs = inputs.map(([ref, text]) => check(ref, text).results.map(r => r.verdict));
         console.log(JSON.stringify(outputs));

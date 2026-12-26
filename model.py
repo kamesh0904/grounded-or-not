@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 import sys
 from tempfile import NamedTemporaryFile
+from typing import NamedTuple
 from urllib.request import urlopen
 
 CACHE = Path(__file__).resolve().parent / ".models"
@@ -54,20 +55,27 @@ def load():
     return tokenizer, session
 
 
-def infer(premise, hypothesis):
-    """Return contradiction, entailment, neutral in the model's config.json order."""
+class Scores(NamedTuple):
+    """The output order is defined by the pinned model's config.json."""
+    contradiction: float
+    entailment: float
+    neutral: float
+
+
+def infer(premise: str, hypothesis: str) -> Scores:
+    """Estimate whether the premise implies or contradicts the hypothesis."""
     import numpy as np
 
     tokenizer, session = load()
     pair = tokenizer.encode((premise, hypothesis))
     if len(pair.ids) > 192:
         # Truncation could delete a condition. Abstain on oversized pairs.
-        return 0., 0., 1.
+        return Scores(0.0, 0.0, 1.0)
     values = {"input_ids": pair.ids, "attention_mask": pair.attention_mask, "token_type_ids": pair.type_ids}
     inputs = {i.name: np.asarray([values[i.name]], dtype=np.int64) for i in session.get_inputs()}
     logits = session.run(None, inputs)[0][0]
     scores = np.exp(logits - logits.max())
-    return tuple(float(s) for s in scores / scores.sum())
+    return Scores(*(float(s) for s in scores / scores.sum()))
 
 
 if __name__ == "__main__":
