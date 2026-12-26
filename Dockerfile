@@ -1,7 +1,11 @@
-FROM node:24-alpine
+FROM python:3.13-slim
 WORKDIR /app
-COPY server.mjs .
+ENV PORT=8080 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY model.py .
+RUN python model.py && chmod -R a+rX .models
+COPY app.py checker.py documents.py ./
 COPY web ./web
-ENV PORT=8080
-USER node
-CMD ["node", "server.mjs"]
+USER 65534
+CMD ["python", "app.py", "serve"]

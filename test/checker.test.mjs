@@ -9,7 +9,8 @@ const expected = {
   'Unsupported': ['unsupported', 'unsupported'],
   'Contradiction': ['contradicted'],
   'Off topic': ['unsupported'],
-  'Missing fact': ['supported']
+  'Missing fact': ['supported'],
+  'Paraphrase': ['unsupported', 'unsupported'] // Baseline has no semantic model.
 };
 
 for (const { name, reference, answer } of examples) {

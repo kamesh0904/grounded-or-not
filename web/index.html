@@ -17,26 +17,43 @@
   <main>
     <div class="intro">
       <div><h1>Check an AI answer</h1>
-      <p>See which claims your reference supports, contradicts or leaves unverified.</p></div>
+      <p>Compare each claim with the original policy and inspect the evidence.</p></div>
       <label class="sample">Example <select id="example"></select></label>
     </div>
     <form>
       <div class="editors">
-        <label><span><svg viewBox="0 0 24 24"><path d="M14 3H5v18h14V8zM14 3v5h5M9 12h6M9 16h4"/></svg>Reference document</span>
-          <textarea id="reference" placeholder="Paste your policy or reference text…" required maxlength="20000" spellcheck="false"></textarea>
-        </label>
-        <label><span><svg viewBox="0 0 24 24"><path d="M6 4h12q3 0 3 3v9q0 3-3 3H9l-6 3V7q0-3 3-3zM8 10h8M8 14h5"/></svg>AI answer</span>
-          <textarea id="answer" placeholder="Paste the answer you want to check…" required maxlength="5000" spellcheck="false"></textarea>
-        </label>
+        <div class="editor" id="document">
+          <div class="toolbar">
+            <label for="reference"><svg viewBox="0 0 24 24"><path d="M14 3H5v18h14V8zM14 3v5h5M9 12h6M9 16h4"/></svg>Reference document</label>
+            <button type="button" id="upload" aria-describedby="formats">
+              <svg viewBox="0 0 24 24"><path d="M12 16V3M7 8l5-5 5 5M4 14v6h16v-6"/></svg>Upload
+            </button>
+            <input type="file" id="file" accept=".pdf,.docx,.txt" hidden>
+          </div>
+          <div class="annotated">
+            <div id="highlights" aria-hidden="true"></div>
+            <textarea id="reference" aria-describedby="formats" placeholder="Paste your policy here or drop a document…" required maxlength="50000" spellcheck="false"></textarea>
+          </div>
+          <small class="note"><span id="formats">PDF, DOCX or TXT · Up to 5 MiB</span><span id="ref-size"></span></small>
+        </div>
+        <div class="editor">
+          <div class="toolbar">
+            <label for="answer"><svg viewBox="0 0 24 24"><path d="M6 4h12q3 0 3 3v9q0 3-3 3H9l-6 3V7q0-3 3-3zM8 10h8M8 14h5"/></svg>AI answer</label>
+          </div>
+          <textarea id="answer" aria-describedby="answer-note" placeholder="Paste the answer you want to check…" required maxlength="5000" spellcheck="false"></textarea>
+          <small class="note"><span id="answer-note">Use one claim per sentence when possible</span><span id="answer-size"></span></small>
+        </div>
       </div>
       <div class="actions">
-        <small><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 15v2"/></svg>Text stays in your browser</small>
+        <small><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></svg>Files and text go to the checker server. PDFs need selectable text.</small>
         <button type="button" id="clear">Clear</button>
-        <button class="primary">Check answer<svg viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+        <button class="primary" id="check">Check answer<svg viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
       </div>
     </form>
+    <p role="status" id="status"></p>
+    <span class="sr-only" aria-live="polite" id="summary"></span>
     <p role="alert" id="error"></p>
-    <section aria-live="polite" id="report">
+    <section id="report" hidden>
       <div class="summary"><h2>Claim breakdown</h2><span id="count"></span>
         <button id="copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4V3h11v2"/></svg><span>Copy JSON</span></button>
       </div>
@@ -45,15 +62,18 @@
         <div id="claims"></div>
       </div>
       <div id="missing" hidden></div>
+      <small id="engine"></small>
     </section>
   </main>
   <dialog>
     <button id="close" aria-label="Close">×</button>
     <h2>How it works</h2>
-    <p>Use short statements with one fact per sentence. The checker splits on sentences, new lines, semicolons and some conjunctions.</p>
-    <p><b>Supported</b> means the words match in order after simple changes like treating “working days” as “business days”.</p>
-    <p><b>Contradicted</b> flags a reversed negation or a changed number in otherwise matching text. Changes to bounds like “up to” and “at least” go to review.</p>
-    <p><b>Unsupported</b> means the checker found no match. A paraphrase can still be correct. Review any suggested passage yourself.</p>
+    <p>Paste a policy or upload a PDF, DOCX or TXT file. Check the extracted text before using it. Image-only scans need text recognition first.</p>
+    <p>The server processes uploaded files and submitted text. Use a policy you can share and remove sensitive information first.</p>
+    <p><b>Supported</b> means the checker found evidence for the claim. <b>Contradicted</b> means it found conflicting evidence.</p>
+    <p><b>Unsupported</b> means there was insufficient evidence. A nearby passage can help you review a claim, but may have a different meaning.</p>
+    <p>Select <b>Show in document</b> to locate a highlighted passage. You can edit either text box and check again.</p>
+    <p>Review the verdicts yourself. Even a model that recognizes paraphrases can miss exceptions, quantities or who a rule applies to.</p>
     <p>Start a reference line with <code>[required]</code> to flag any statement on that line that the answer fails to support.</p>
   </dialog>
 </body>

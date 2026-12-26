@@ -1,0 +1,101 @@
+[
+  {
+    "id": "station-luggage",
+    "reference": "The left luggage counter is on platform 4. Staff issue one numbered tag per suitcase. A passport is accepted as proof of identity. Retrieval without a tag requires a supervisor's approval.",
+    "claims": [
+      { "text": "Customers can use a driving licence as proof of identity.", "expected": "unsupported" },
+      { "text": "A supervisor must approve collection of a suitcase without its tag.", "expected": "supported" },
+      { "text": "The left luggage counter is on platform 6.", "expected": "contradicted" },
+      { "text": "A passport is accepted as proof of identity.", "expected": "supported" },
+      { "text": "Staff seal suitcases before storing them.", "expected": "unsupported" }
+    ]
+  },
+  {
+    "id": "theatre-tickets",
+    "reference": "Unclaimed seats go on sale 30 minutes before curtain time. The box office limits each buyer to two rush tickets. Rush tickets are non-refundable. The theatre has step-free access to the stalls.",
+    "claims": [
+      { "text": "Unclaimed seats go on sale 15 minutes before curtain time.", "expected": "contradicted" },
+      { "text": "Rush tickets include a programme.", "expected": "unsupported" },
+      { "text": "The stalls can be reached without using stairs.", "expected": "supported" },
+      { "text": "The theatre has step-free access to the balcony.", "expected": "unsupported" },
+      { "text": "Rush tickets are refundable.", "expected": "contradicted" }
+    ]
+  },
+  {
+    "id": "thermostat-warranty",
+    "reference": "The thermostat warranty covers manufacturing defects for 24 months. Accidental damage is excluded from coverage. For an approved claim, the manufacturer pays the technician's travel expenses. The warranty transfers to a new homeowner when the home is sold.",
+    "claims": [
+      { "text": "For an approved claim, the manufacturer pays the technician's travel expenses.", "expected": "supported" },
+      { "text": "Accidental damage is covered by the warranty.", "expected": "contradicted" },
+      { "text": "The manufacturer provides a temporary thermostat during repairs.", "expected": "unsupported" },
+      { "text": "The thermostat warranty covers manufacturing defects for two years.", "expected": "supported" },
+      { "text": "The warranty ends when the home is sold.", "expected": "contradicted" }
+    ]
+  },
+  {
+    "id": "custom-cakes",
+    "reference": "We take custom cake orders by phone. Every custom cake requires a 25% deposit. The bakery does not supply candles. A name can be written on the cake at no charge.",
+    "claims": [
+      { "text": "The bakery supplies candles.", "expected": "contradicted" },
+      { "text": "Customers can order a custom cake over the phone.", "expected": "supported" },
+      { "text": "Every custom cake comes with a serving knife.", "expected": "unsupported" },
+      { "text": "Every custom cake requires a 50% deposit.", "expected": "contradicted" },
+      { "text": "A name can be written on the cake free of charge.", "expected": "supported" }
+    ]
+  },
+  {
+    "id": "dog-grooming",
+    "reference": "The wash package includes nail trimming. Returning clients can book Saturday appointments online. Only the dog's owner may authorize a change of haircut. The salon closes at noon on Fridays.",
+    "claims": [
+      { "text": "First-time clients can book Saturday appointments online.", "expected": "unsupported" },
+      { "text": "Anyone may authorize a change of haircut.", "expected": "contradicted" },
+      { "text": "Only the dog's owner may authorize a change of haircut.", "expected": "supported" },
+      { "text": "Nail trimming comes with the wash package.", "expected": "supported" },
+      { "text": "The salon sells dog food.", "expected": "unsupported" }
+    ]
+  },
+  {
+    "id": "water-bills",
+    "reference": "The water company reads residential meters every 3 months. A missing reading triggers an estimated bill. Customers can dispute a bill by email. Billing staff cannot edit meter readings.",
+    "claims": [
+      { "text": "Billing staff can edit meter readings.", "expected": "contradicted" },
+      { "text": "Customers can dispute a bill by text message.", "expected": "unsupported" },
+      { "text": "The company estimates the bill if a meter reading is missing.", "expected": "supported" },
+      { "text": "The water company reads residential meters every 6 months.", "expected": "contradicted" },
+      { "text": "Bills list daily water usage.", "expected": "unsupported" }
+    ]
+  },
+  {
+    "id": "shared-folders",
+    "reference": "A team owner can invite guests to a shared folder. Guests may view documents in the folder but cannot rename them. Invitation links expire after 72 hours. A guest can request editing permission from a team owner.",
+    "claims": [
+      { "text": "A team owner can request editing permission from a guest.", "expected": "unsupported" },
+      { "text": "Guests may rename documents in the folder.", "expected": "contradicted" },
+      { "text": "Guests may export documents from the folder.", "expected": "unsupported" },
+      { "text": "Invitation links expire after 24 hours.", "expected": "contradicted" },
+      { "text": "Guests can read documents in the shared folder.", "expected": "supported" }
+    ]
+  },
+  {
+    "id": "community-garden",
+    "reference": "Each household is assigned exactly one garden plot. Gardeners must use the marked compost bins for plant waste. The annual dues are $36 per household. Chemical weed killers are prohibited.",
+    "claims": [
+      { "text": "Gardeners must use the marked compost bins for plant waste.", "expected": "supported" },
+      { "text": "Each household is assigned exactly two garden plots.", "expected": "contradicted" },
+      { "text": "The annual dues are $63 per household.", "expected": "contradicted" },
+      { "text": "Gardeners must supply their own watering cans.", "expected": "unsupported" },
+      { "text": "Chemical weed killers are banned.", "expected": "supported" }
+    ]
+  },
+  {
+    "id": "home-cleaning",
+    "reference": "The basic cleaning plan includes vacuuming. Oven cleaning costs an extra $15 per visit. The cleaner brings all cleaning products. Customers can reschedule by calling before noon on the previous day.",
+    "claims": [
+      { "text": "The basic cleaning plan excludes vacuuming.", "expected": "contradicted" },
+      { "text": "Customers can reschedule by calling at any time.", "expected": "unsupported" },
+      { "text": "The cleaner brings all cleaning products.", "expected": "supported" },
+      { "text": "Window washing is included in the basic cleaning plan.", "expected": "unsupported" },
+      { "text": "Cleaning the oven adds $15 to the price of each visit.", "expected": "supported" }
+    ]
+  }
+]

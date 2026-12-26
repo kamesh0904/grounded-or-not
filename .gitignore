@@ -8,3 +8,8 @@ node_modules/
 *.pem
 *.key
 credentials*.json
+.venv/
+.models/
+__pycache__/
+*.pyc
+.pytest_cache/

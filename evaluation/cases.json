@@ -1,0 +1,101 @@
+[
+  {
+    "id": "library-loans",
+    "reference": "The library lends e-readers for 21 days. An e-reader loan can be renewed once. The borrower pays a $12 fee for a lost charging cable. The library does not lend headphones.",
+    "claims": [
+      { "text": "The library lends e-readers for 21 days.", "expected": "supported" },
+      { "text": "The borrower pays a $20 fee for a lost charging cable.", "expected": "contradicted" },
+      { "text": "E-readers come with protective cases.", "expected": "unsupported" },
+      { "text": "Borrowers may renew an e-reader loan once.", "expected": "supported" },
+      { "text": "The library lends headphones.", "expected": "contradicted" }
+    ]
+  },
+  {
+    "id": "parcel-collection",
+    "reference": "The courier collects bulky parcels from the sender's address. Business accounts can schedule Saturday collections. The sender must print the shipping label. The courier cannot accept unpackaged items.",
+    "claims": [
+      { "text": "Saturday collections are available to all account types.", "expected": "unsupported" },
+      { "text": "The sender does not need to print the shipping label.", "expected": "contradicted" },
+      { "text": "The courier can accept unpackaged items.", "expected": "contradicted" },
+      { "text": "Business accounts can schedule Saturday collections.", "expected": "supported" },
+      { "text": "The courier sends a text message before arrival.", "expected": "unsupported" }
+    ]
+  },
+  {
+    "id": "coworking-pass",
+    "reference": "A day pass costs $18. A locker is included in the price of a day pass. Visitors can book a desk for up to 6 hours. Phone booths cannot be reserved.",
+    "claims": [
+      { "text": "Day pass holders get a locker at no extra cost.", "expected": "supported" },
+      { "text": "Parking is included in the price of a day pass.", "expected": "unsupported" },
+      { "text": "Phone booths can be reserved.", "expected": "contradicted" },
+      { "text": "The nearest train station has a ticket office.", "expected": "unsupported" },
+      { "text": "A day pass costs $18.00.", "expected": "supported" }
+    ]
+  },
+  {
+    "id": "photo-studio",
+    "reference": "A print order can be cancelled before printing begins. Once printing starts, cancellation is not possible. The studio deletes uploaded files after 14 days. Color correction costs $4 per order.",
+    "claims": [
+      { "text": "Color correction costs $7 per order.", "expected": "contradicted" },
+      { "text": "The studio removes uploaded files after 14 days.", "expected": "supported" },
+      { "text": "Customers can cancel a print order before printing starts.", "expected": "supported" },
+      { "text": "Customers can cancel a print order after printing starts.", "expected": "contradicted" },
+      { "text": "The studio offers matte paper.", "expected": "unsupported" }
+    ]
+  },
+  {
+    "id": "online-course",
+    "reference": "The instructor sends feedback to each student. Lesson replays expire 48 hours after class. The course does not include a certificate. Captions are available in English.",
+    "claims": [
+      { "text": "Each student sends feedback to the instructor.", "expected": "unsupported" },
+      { "text": "English captions are available.", "expected": "supported" },
+      { "text": "The course includes a certificate.", "expected": "contradicted" },
+      { "text": "Captions are available in French.", "expected": "unsupported" },
+      { "text": "Lesson replays expire 72 hours after class.", "expected": "contradicted" }
+    ]
+  },
+  {
+    "id": "museum-admission",
+    "reference": "On weekdays the museum opens at 10 am. Entry is free for children under 12. Visitors must leave large bags at the front desk. Photography is allowed without flash.",
+    "claims": [
+      { "text": "Entry is free for everyone.", "expected": "unsupported" },
+      { "text": "Visitors must leave large bags at the front desk.", "expected": "supported" },
+      { "text": "The museum opens at 10 am on Sundays.", "expected": "unsupported" },
+      { "text": "Children younger than 12 get in for free.", "expected": "supported" },
+      { "text": "On weekdays the museum opens at 9 am.", "expected": "contradicted" }
+    ]
+  },
+  {
+    "id": "bike-rental",
+    "reference": "A bicycle rental includes a helmet. Riders must return the bicycle to the original station. The late fee is $3 per hour. The rental desk closes at 6 pm.",
+    "claims": [
+      { "text": "A helmet comes with each bicycle rental.", "expected": "supported" },
+      { "text": "Riders can drop the bicycle off at a different station.", "expected": "contradicted" },
+      { "text": "The rental desk closes at 6 pm.", "expected": "supported" },
+      { "text": "A bicycle rental includes a lock.", "expected": "unsupported" },
+      { "text": "The late fee is $5 per hour.", "expected": "contradicted" }
+    ]
+  },
+  {
+    "id": "video-subscription",
+    "reference": "The subscription allows two simultaneous streams. Subscribers can download films on tablets. Downloads expire 7 days after the first viewing. Live broadcasts cannot be downloaded.",
+    "claims": [
+      { "text": "Subscribers can download live broadcasts.", "expected": "contradicted" },
+      { "text": "Subscribers can download films on laptops.", "expected": "unsupported" },
+      { "text": "Downloads expire 30 days after the first viewing.", "expected": "contradicted" },
+      { "text": "The subscription allows two streams at the same time.", "expected": "supported" },
+      { "text": "Subscribers can watch without ads.", "expected": "unsupported" }
+    ]
+  },
+  {
+    "id": "florist",
+    "reference": "The florist delivers bouquets to offices on weekdays. Each bouquet includes a handwritten card. The florist never substitutes flowers without the customer's approval. The florist provides a photo of the bouquet on request.",
+    "claims": [
+      { "text": "The florist delivers bouquets to hotels.", "expected": "unsupported" },
+      { "text": "Each bouquet includes a handwritten card.", "expected": "supported" },
+      { "text": "Bouquets arrive in glass vases.", "expected": "unsupported" },
+      { "text": "The florist can substitute flowers without the customer's approval.", "expected": "contradicted" },
+      { "text": "Customers can request a picture of their bouquet.", "expected": "supported" }
+    ]
+  }
+]

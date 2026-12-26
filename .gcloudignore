@@ -1,5 +1,15 @@
 *
 !Dockerfile
-!server.mjs
+!app.py
+!checker.py
+!documents.py
+!model.py
+!requirements.txt
 !web/
-!web/**
+web/*
+!web/app.mjs
+!web/examples.mjs
+!web/examples.json
+!web/mark.svg
+!web/style.css
+!web/index.html

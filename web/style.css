@@ -10,18 +10,20 @@
 body, h1, h2, p { margin: 0 }
 header { background: white; border-bottom: 1px solid var(--line) }
 main, nav { width: min(1112px, 91%); margin: auto }
-nav, .brand, button, a, .intro, .actions, .editors span, .summary, .sample, small {
+nav, .brand, button, a, .intro, .actions, .toolbar, .editor label, .summary, .sample, small {
   display: flex; align-items: center; gap: 8px;
 }
 nav { height: 70px; gap: 24px }
 .brand { font-size: 22px; font-weight: 700; letter-spacing: -1px; margin-right: auto; gap: 10px }
-svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+svg { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
 button, a, select {
   font: inherit; font-weight: 600; font-size: 14px;
   border: none; background: transparent; color: #405856; cursor: pointer;
   padding: 6px 0; text-decoration: none;
 }
 button:hover, a:hover { color: var(--accent); text-decoration: underline }
+button:disabled { opacity: .55; cursor: progress }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 nav a { gap: 4px; border-left: 1px solid var(--line); padding: 0 0 0 24px }
 :focus-visible { outline: 3px solid #55b6a5; outline-offset: 3px }
 main { margin-block: 38px 64px }
@@ -30,19 +32,36 @@ h1 { font-size: clamp(30px, 3.5vw, 38px); line-height: 1.2; letter-spacing: -1.6
 .intro p { color: var(--muted); margin-top: 7px }
 .sample { font-size: 14px; gap: 12px; color: var(--muted) }
 select { color: #203d3a; background: white; border: 1px solid #cddad6; border-radius: 8px; padding: 9px 12px; min-width: 172px }
-.editors { display: grid; grid-template-columns: 1fr 1fr; gap: 18px }
-.editors label, .table, dialog {
+.editors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start }
+.editor, .table, dialog {
   background: white; border: 1px solid var(--line); border-radius: 14px;
   box-shadow: 0 2px 4px #183e3210; overflow: hidden;
 }
-.editors label:focus-within { border-color: #42998c; box-shadow: 0 0 0 3px #cbeae3 }
-.editors span { font-weight: 600; padding: 15px 20px; border-bottom: 1px solid #e7edeb; gap: 10px }
-.editors svg { color: var(--accent); width: 20px; height: 20px }
+.editor:focus-within, .editor.dragging { border-color: #42998c; box-shadow: 0 0 0 3px #cbeae3 }
+.editor.dragging { background: #e6f5ef }
+.toolbar { justify-content: space-between; min-height: 56px; padding: 8px 18px; border-bottom: 1px solid #e7edeb }
+.editor label { font-weight: 600; gap: 9px }
+.editor label svg { color: var(--accent); width: 20px; height: 20px }
+#upload { font-size: 13px; color: #075c50; padding: 5px 10px; border: 1px solid #cedfdb; border-radius: 7px; gap: 6px }
+#upload:hover { background: #edf8f5; text-decoration: none }
+#upload svg { width: 16px; height: 16px }
+.note { justify-content: space-between; padding: 8px 20px 12px; font-size: 12px }
+.note span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.note span:last-child { flex-shrink: 0; font-variant-numeric: tabular-nums }
+.annotated { position: relative }
+textarea, #highlights {
+  display: block; font: inherit; line-height: 1.7; padding: 15px 20px;
+  width: 100%; white-space: pre-wrap; overflow-wrap: break-word;
+  scrollbar-gutter: stable; border: 0;
+}
 textarea {
-  display: block; font: inherit; line-height: 1.7; width: 100%; height: 155px;
-  min-height: 110px; border: 0; resize: vertical; padding: 15px 20px;
+  position: relative; height: 145px; min-height: 110px; resize: vertical;
   color: #29403e; background: none;
 }
+#highlights { position: absolute; inset: 0; overflow: hidden; color: transparent; pointer-events: none }
+mark { color: transparent; border-radius: 3px }
+mark.supported { background: #d1f4e4; box-shadow: inset 0 -2px #76c5ae }
+mark.contradicted { background: #ffe0dc; box-shadow: inset 0 -2px #ef9c96 }
 textarea:focus-visible { outline: none }
 .actions { margin-top: 18px; gap: 24px }
 small { font-size: 13px; color: var(--muted) }
@@ -50,7 +69,8 @@ small { font-size: 13px; color: var(--muted) }
 small svg { width: 16px; height: 16px }
 .primary { background: var(--accent); padding: 12px 20px; border-radius: 9px; color: white; gap: 14px; font-size: 15px }
 .primary:hover { background: #034f44; color: white; text-decoration: none }
-#error:not(:empty) { margin-top: 15px; color: #a83434 }
+#error:not(:empty), #status:not(:empty) { margin-top: 15px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere }
+#error:not(:empty) { color: #a83434 }
 .summary { margin: 30px 0 14px; gap: 10px }
 h2 { font-size: 23px; font-weight: 650; letter-spacing: -.7px }
 #count { color: #46625d; font-size: 14px; padding: 1px 9px; border-radius: 6px; background: #e3ebe8; font-weight: 600 }
@@ -64,15 +84,20 @@ h2 { font-size: 23px; font-weight: 650; letter-spacing: -.7px }
 .claim span { font: 13px/23px monospace; color: #7b8f8c }
 .source { color: #385450 }
 .source small { margin-top: 4px }
+.locate { color: var(--accent); font-size: 13px; padding-bottom: 0 }
+.locate::before { content: '↖'; font-size: 16px }
+.locate[aria-pressed="true"] { text-decoration: underline }
+.row:has(.locate[aria-pressed="true"]) { background: #f2faf7 }
+#engine { margin-top: 12px; overflow-wrap: anywhere }
 .unmatched { color: var(--muted); font-style: italic }
 .badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px; font-size: 13px; font-weight: 600; border-radius: 20px; text-transform: capitalize }
 .badge::before { display: grid; place-items: center; border-radius: 50%; border: 1.4px solid; width: 12px; height: 12px; font: bold 11px/1 Arial }
-.supported { color: #096345; background: #ddf6eb }
-.supported::before { content: '✓' }
-.contradicted { color: #ad3537; background: #ffebeb }
-.contradicted::before { content: '×' }
-.unsupported { color: #86510a; background: #fff1d5 }
-.unsupported::before { content: '?' }
+.badge.supported { color: #096345; background: #ddf6eb }
+.badge.supported::before { content: '✓' }
+.badge.contradicted { color: #ad3537; background: #ffebeb }
+.badge.contradicted::before { content: '×' }
+.badge.unsupported { color: #86510a; background: #fff1d5 }
+.badge.unsupported::before { content: '?' }
 #missing { background: #fff5df; padding: 14px 20px; margin-top: 16px; border-radius: 10px }
 dialog { color: inherit; width: min(92%, 520px); padding: 26px; overflow: auto }
 dialog p { margin-top: 14px }
@@ -80,6 +105,9 @@ dialog::backdrop { background: #0c282c66 }
 #close { float: right; font-size: 26px; line-height: 1; padding: 3px }
 @media(max-width: 860px) {
   .intro { flex-direction: column; align-items: start; gap: 18px }
+  .toolbar { padding-inline: 12px }
+  .editor label { font-size: 15px; gap: 6px }
+  .note { padding-inline: 12px }
   .row { grid-template-columns: 37% 25% 38% }
   .row > div { padding-inline: 12px }
 }
@@ -91,9 +119,10 @@ dialog::backdrop { background: #0c282c66 }
   .brand { font-size: 19px; gap: 6px }
   .brand img { width: 28px; height: 28px }
   nav button, nav a { font-size: 12px }
-  .editors { grid-template-columns: 1fr; gap: 12px }
-  textarea { height: 142px; padding: 10px 15px; line-height: 1.55 }
-  .editors span { padding: 10px 15px }
+  .editors { grid-template-columns: minmax(0, 1fr); gap: 12px }
+  textarea, #highlights { padding: 10px 15px; line-height: 1.55 }
+  textarea { height: 142px }
+  .toolbar { min-height: 48px }
   .actions { flex-wrap: wrap; gap: 12px 20px; justify-content: end }
   .actions small { width: 100% }
   .summary { margin-top: 22px }

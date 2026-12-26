@@ -1,73 +1,83 @@
 # Grounded or not
 
-A small, deterministic checker for support answers. Give it a policy and an answer. It returns one verdict per claim, with the policy wording behind each match or conflict.
+[Open the live demo](https://grounded-or-not-736460244781.asia-south1.run.app) · [View evaluation results](evaluation/RESULTS.md)
 
-## Run it
+Check a support answer against an English policy. Each claim gets a verdict, a reason and a link to its evidence when available. The policy is the source of truth. This tool cannot tell whether the policy itself is correct.
 
-Use Node.js 22 or newer. No package installation, API keys or model downloads are needed.
+## Try it
 
-```sh
-node cli.mjs
-```
-
-This prints the policy, answer and verdicts for six [examples](web/examples.mjs). The first uses a shipping policy that allows returns within 30 days of delivery.
-
-| Answer claim | Verdict | Why |
-| --- | --- | --- |
-| Standard shipping takes 3 to 5 working days. | Supported | The policy says “3–5 business days”. |
-| Returns are accepted within 60 days of delivery. | Contradicted | The policy gives 30 days. |
-| Exchanges are free. | Unsupported | The policy says nothing about exchanges. |
-
-Try a mixed answer in one sentence. The return window is supported. The free replacement is unsupported.
+Run all seven [examples](web/examples.json) from a fresh clone with Python 3.11–3.14 and venv installed.
 
 ```sh
-node cli.mjs --text "Returns are accepted within 30 days." "You can return items within 30 days and get a free replacement."
+python run.py
 ```
 
-Both `--text` and file input print JSON. Each result includes the original claim, a verdict, a reason and the supporting or conflicting passage. An unsupported claim has `evidence: null`.
+The first run installs [dependencies](requirements.txt) in `.venv` and downloads about 96 MB of model files into `.models`. This can take several minutes. Later runs work offline. No API key or GPU is needed.
 
-| To do this | Run |
+| Task | Command |
 | --- | --- |
-| Check two UTF-8 files and print JSON | `node cli.mjs reference.txt answer.txt` |
-| Run the [tests](test/) | `node --test` |
-| Try the browser demo at [localhost](http://127.0.0.1:5173) | `node server.mjs` |
+| Start the [local demo](http://127.0.0.1:5173) | `python run.py serve` |
+| Check a document and print JSON | `python run.py policy.pdf answer.txt` |
+| Run the Python tests | `python run.py test` |
+| Evaluate the held-out claims | `python run.py evaluate` |
+| Compare with the original rules (also requires Node.js 22+) | `python run.py evaluate --baseline` |
 
-The demo runs the same [check function](web/checker.mjs) in your browser. The server only serves static files. You can also import the function directly.
+Try a mixed answer without creating files.
 
-```js
-import { check } from './web/checker.mjs';
-
-const policy = 'Returns are accepted within 30 days.\n[required] A receipt is required.';
-const { results, missing } = check(policy, 'Returns are accepted within 30 days.');
-console.log(results[0].verdict); // supported
-console.log(missing);            // ['A receipt is required.']
+```sh
+python run.py --text "A receipt is required for repairs. Repairs take 5 business days." "You need a receipt for repairs. Repairs take 2 business days. Pickup is free."
 ```
 
-## How it decides
+| Claim | Verdict | Why |
+| --- | --- | --- |
+| You need a receipt for repairs. | Supported | The model recognizes a paraphrase of the receipt requirement. |
+| Repairs take 2 business days. | Contradicted | The policy specifies 5 business days. |
+| Pickup is free. | Unsupported | The policy gives no pickup price. |
 
-1. Split both inputs on sentence boundaries, line breaks and semicolons. Handle a few joined clauses, including shared subjects like “You can cancel and get a refund”. Keep common conditions like “if” attached.
-2. Compare whole statements in order after normalizing case, punctuation, number formatting and a short list of equivalent expressions. An exact match after normalization is **supported**.
-3. Flag a reversed negation or a single changed number in otherwise matching text as **contradicted**. Skip the number rule for expressions like “up to” or “at least” because two different bounds can both hold.
-4. Everything else is **unsupported**, including off-topic claims. Word overlap can suggest a nearby passage for review. It never establishes support.
+In the browser, select **Show in document** to jump to the highlighted passage. Green shows supporting evidence and red shows a conflict. Unsupported claims may have a nearby passage for review, with `evidence` set to `null`.
 
-Start a reference line with `[required]` to mark its facts as mandatory. The `missing` list includes required facts that have no supported match, even if the answer mentions them incorrectly. This lets the policy author decide what matters for a particular question.
+### Files and privacy
 
-## Where it fails and what I'd change
+Paste text or upload a UTF-8 TXT, DOCX or selectable-text PDF up to 5 MiB. The reader extracts the Word document body, including tables, and accepts up to 100 PDF pages. Check the extracted text, especially line breaks. Image-only scans need OCR first. Limits are 50,000 characters and 1,000 statements for policies, 5,000 characters and 50 claims for answers.
 
-The checker misses paraphrases outside its small rule set. For example, “We cover the cost of postage” and “Shipping is free” could convey the same policy. It also reads sentences in isolation. If the policy says “Shipping is free. This applies only to members.” the first sentence alone can lead to a misleading supported verdict.
+The hosted demo sends inputs to the checker server. It processes uploads in memory and does not save documents or forward them to an AI API. Use the local version for sensitive material.
 
-I'd change how it handles exceptions first. I'd test policies with restrictions in the next sentence and keep those restrictions with the evidence. A missed match can be reviewed, but a false positive can send a customer a promise the business never made.
+## How it works
+
+The CLI and web app both call [`check(reference, answer)`](checker.py). Prefix a policy line with `[required]` to flag missing or misstated facts in the `missing` list.
+
+1. Split text into sentences and some joined clauses. Preserve offsets into the original text for highlighting.
+2. Check normalized wording, reversed negations and numeric differences first. Keep different units, conditions and limits under review.
+3. Rank passages by shared words and check up to four candidates with a [small DeBERTa model](https://huggingface.co/cross-encoder/nli-deberta-v3-xsmall) running locally through [ONNX Runtime](model.py). The model estimates whether a passage implies, contradicts or says too little about a claim.
+4. Require a high model score for support (0.90) or contradiction (0.95), with extra checks for topic overlap and restrictions. These thresholds are heuristics. If the evidence is weak or model verdicts disagree, return **unsupported** for review.
+
+The original JavaScript version remains available with `node cli.mjs` and `node --test`. It runs without downloads and serves as the comparison baseline.
 
 ## How I checked it
 
-I used Codex to build the CLI and run the examples. Trying a numbered policy exposed a bug where `1.` got its own verdict. A second check exposed the mixed sentence above, where one invented promise hid the valid return window. Both cases now have regression tests. The tests also check that dropping a condition, changing a fee or reversing who pays whom cannot pass as supported.
+I used Codex to build the checker, write synthetic policies and run tests. The [Python tests](test/) cover document parsing, highlights, paraphrases, changed amounts, omitted restrictions and mixed claims. The evaluation uses individual claims, so it measures classification separately from splitting a long answer.
 
-## Optional Google Cloud Run deployment
+In the [development set](evaluation/cases.json), the first model pass got 36 of 45 claims right. It sometimes treated an unmentioned option as forbidden. For example, including a locker in a day pass says nothing about parking. I added a check for explicit restrictions before accepting a model-predicted contradiction. That raised the [development result](evaluation/DEVELOPMENT.md) to 42 of 45.
 
-From a signed-in Google Cloud CLI with a billing-enabled project selected, run the following command. It creates a public service and can incur build, storage and hosting charges.
+I then tested the final checker on a [separate set](evaluation/holdout.json) of 45 claims from nine different policies. Each verdict appears 15 times. Codex generated these examples and labels separately from the implementation. The scores describe this small synthetic sample. Real customer answers can have a different mix of claims and errors.
+
+| Checker | Correct | Accuracy | Macro F1 |
+| --- | ---: | ---: | ---: |
+| Original JavaScript rules | 29/45 | 64.4% | 64.0% |
+| Python rules and model | 36/45 | 80.0% | 80.6% |
+
+The checker marked 11 claims supported. All 11 matched the labels, and it missed four valid claims. For example, it missed a paraphrase about needing supervisor approval to reclaim a suitcase without a tag. The [full report](evaluation/RESULTS.md) lists all nine errors, class-level precision, recall, F1 and confusion matrices. Run `python run.py evaluate --baseline --dataset cases` to reproduce the development comparison.
+
+## Limitations and next step
+
+A passage with very different vocabulary can fall outside the four candidates. The checker can also miss exceptions spread across paragraphs, misread a table or split a complex sentence incorrectly. A required fact may appear missing when the checker misses its paraphrase.
+
+I'd next test retrieval on longer policies with human-labelled evidence spans. That would show which mistakes came from choosing the wrong passage and which came from judging the right passage incorrectly.
+
+## Deployment
+
+The [Dockerfile](Dockerfile) includes the model at build time. The service reads `PORT` and runs as a non-root user. The [.gcloudignore](.gcloudignore) limits uploads to runtime files. With a configured Google Cloud project and build permissions, the following command creates a public service that can incur charges.
 
 ```sh
-gcloud run deploy grounded-or-not --source . --region asia-south1 --allow-unauthenticated --min 0 --max 1
+gcloud run deploy grounded-or-not --source . --region asia-south1 --allow-unauthenticated --min 0 --max 1 --memory 1Gi --concurrency 2 --timeout 120
 ```
-
-The [Dockerfile](Dockerfile) runs the static server on the port supplied by Cloud Run. The [.gcloudignore](.gcloudignore) limits the source upload to the server, web assets and Dockerfile.
