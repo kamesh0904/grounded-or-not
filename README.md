@@ -1,6 +1,6 @@
 # Grounded or not
 
-[Open the live demo](https://grounded-or-not-736460244781.asia-south1.run.app) · [View evaluation results](evaluation/RESULTS.md)
+[Open the live demo](https://grounded-or-not-736460244781.asia-south1.run.app) · [View evaluation results](evaluation/BLIND.md)
 
 Check a support answer against an English policy. Each claim gets a verdict, a reason and a link to its evidence when available. The policy is the source of truth. This tool cannot tell whether the policy itself is correct.
 
@@ -47,26 +47,26 @@ The hosted demo sends inputs to the checker server. It processes uploads in memo
 The CLI and web app both call [`check(reference, answer)`](checker.py). Prefix a policy line with `[required]` to flag missing or misstated facts in the `missing` list.
 
 1. Split text into sentences and some joined clauses. Preserve offsets into the original text for highlighting.
-2. Check normalized wording, reversed negations and numeric differences first. Keep different units, conditions and limits under review.
+2. Check normalized wording, reversed negations and numeric differences first. Compare equivalent durations like two years and 24 months. Keep calendar months distinct from fixed numbers of days.
 3. Rank passages by shared words and check up to four candidates with a [small DeBERTa model](https://huggingface.co/cross-encoder/nli-deberta-v3-xsmall) running locally through [ONNX Runtime](model.py). The model estimates whether a passage implies, contradicts or says too little about a claim.
-4. Require a high model score for support (0.90) or contradiction (0.95), with extra checks for topic overlap and restrictions. These thresholds are heuristics. If the evidence is weak or model verdicts disagree, return **unsupported** for review.
+4. For borderline paraphrases, check the meaning in both directions. For a possible contradiction, look for a restriction that applies to the same action. For a changed fee, test whether substituting the policy amount makes the statements equivalent.
+5. For some ambiguous matches, check the surrounding text, then remove the candidate sentence and check again. Only credit that passage when the additional context supports the claim and removing the passage takes away that support. Weak or conflicting evidence goes to review as **unsupported**.
 
 The original JavaScript version remains available with `node cli.mjs` and `node --test`. It runs without downloads and serves as the comparison baseline.
 
 ## How I checked it
 
-I used Codex to build the checker, write synthetic policies and run tests. The [Python tests](test/) cover document parsing, highlights, paraphrases, changed amounts, omitted restrictions and mixed claims. The evaluation uses individual claims, so it measures classification separately from splitting a long answer.
-
-In the [development set](evaluation/cases.json), the first model pass got 36 of 45 claims right. It sometimes treated an unmentioned option as forbidden. For example, including a locker in a day pass says nothing about parking. I added a check for explicit restrictions before accepting a model-predicted contradiction. That raised the [development result](evaluation/DEVELOPMENT.md) to 42 of 45.
-
-I then tested the final checker on a [separate set](evaluation/holdout.json) of 45 claims from nine different policies. Each verdict appears 15 times. Codex generated these examples and labels separately from the implementation. The scores describe this small synthetic sample. Real customer answers can have a different mix of claims and errors.
+I used Codex to build the checker and generate synthetic examples. A separate agent wrote and labelled [90 fresh claims](evaluation/blind.json) across 15 short policies, with 30 claims per verdict. I froze the checker before testing it on these examples. Each claim was evaluated separately against its full policy. The [Python tests](test/) cover splitting, document parsing and evidence highlighting separately.
 
 | Checker | Correct | Accuracy | Macro F1 |
 | --- | ---: | ---: | ---: |
-| Original JavaScript rules | 29/45 | 64.4% | 64.0% |
-| Python rules and model | 36/45 | 80.0% | 80.6% |
+| JavaScript rules | 63/90 | 70.0% | 70.2% |
+| [Previous Python version](https://github.com/kamesh0904/grounded-or-not/blob/33dc741/checker.py) | 82/90 | 91.1% | 91.2% |
+| Updated Python version | 84/90 | 93.3% | 93.4% |
 
-The checker marked 11 claims supported. All 11 matched the labels, and it missed four valid claims. For example, it missed a paraphrase about needing supervisor approval to reclaim a suitcase without a tag. The [full report](evaluation/RESULTS.md) lists all nine errors, class-level precision, recall, F1 and confusion matrices. Run `python run.py evaluate --baseline --dataset cases` to reproduce the development comparison.
+The update fixed four errors and introduced two. **One of the 28 claims marked supported was wrong.** Both Python versions accepted “The installer leaves all cardboard packaging behind” even though the policy says the installer removes it. The [full report](evaluation/BLIND.md) lists all six errors, class-level precision, recall, F1 and confusion matrices. Real customer answers can have a different mix of claims and errors.
+
+I used the [first development set](evaluation/DEVELOPMENT.md) and [former holdout](evaluation/RESULTS.md) to improve the rules, so both are now development data. The earlier 80% result was on the former holdout. The updated checker gets 42/45 there. Rerun these sets with `python run.py evaluate --dataset cases` or `python run.py evaluate --dataset holdout`.
 
 ## Limitations and next step
 

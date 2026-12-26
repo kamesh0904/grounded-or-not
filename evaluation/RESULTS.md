@@ -5,7 +5,7 @@ Each claim is checked separately against its full policy. Zero or multiple verdi
 | Checker | Correct | Accuracy | Macro F1 |
 |---|---:|---:|---:|
 | JS baseline | 29/45 | 64.4% | 64.0% |
-| Hybrid | 36/45 | 80.0% | 80.6% |
+| Hybrid | 42/45 | 93.3% | 93.4% |
 
 ## JS baseline
 
@@ -27,17 +27,17 @@ Confusion matrix with expected labels in rows and predictions in columns.
 
 | Class | Precision | Recall | F1 |
 |---|---:|---:|---:|
-| supported | 100.0% | 73.3% | 84.6% |
-| contradicted | 91.7% | 73.3% | 81.5% |
-| unsupported | 63.6% | 93.3% | 75.7% |
+| supported | 100.0% | 86.7% | 92.9% |
+| contradicted | 100.0% | 93.3% | 96.6% |
+| unsupported | 83.3% | 100.0% | 90.9% |
 
 Confusion matrix with expected labels in rows and predictions in columns.
 
 | Expected | supported | contradicted | unsupported | split error |
 |---|---:|---:|---:|---:|
-| supported | 11 | 0 | 4 | 0 |
-| contradicted | 0 | 11 | 4 | 0 |
-| unsupported | 0 | 1 | 14 | 0 |
+| supported | 13 | 0 | 2 | 0 |
+| contradicted | 0 | 14 | 1 | 0 |
+| unsupported | 0 | 0 | 15 | 0 |
 
 ### Incorrect claims
 
@@ -45,12 +45,6 @@ Claim numbers start at 1 within each policy.
 
 | Policy and claim | Expected | Predicted |
 |---|---|---|
-| `station-luggage#2` | supported | unsupported |
-| `thermostat-warranty#4` | supported | unsupported |
 | `thermostat-warranty#5` | contradicted | unsupported |
-| `dog-grooming#2` | contradicted | unsupported |
 | `water-bills#3` | supported | unsupported |
-| `shared-folders#3` | unsupported | contradicted |
 | `shared-folders#5` | supported | unsupported |
-| `community-garden#2` | contradicted | unsupported |
-| `home-cleaning#1` | contradicted | unsupported |

@@ -45,6 +45,10 @@ class CheckerTests(unittest.TestCase):
             ("Delivery takes up to 5 days.", "Delivery takes up to 4 days."),
             ("Loan devices are available. This applies only to Pro members.", "Loan devices are available."),
             ("The tour includes breakfast.", "The tour includes lunch."),
+            ("Annual members receive free shipping.", "Members receive free shipping."),
+            ("Editors may view drafts but cannot delete them.", "Editors can export drafts."),
+            ("A pass lasts 30 days.", "A pass lasts one month."),
+            ("The attorney must call the client.", "The client must call the attorney."),
         ]:
             with self.subTest(policy=policy):
                 result = check(policy, answer)["results"][0]
@@ -52,6 +56,20 @@ class CheckerTests(unittest.TestCase):
                 self.assertIsNone(result["evidence"])
                 self.assertIsNone(result["start"])
                 self.assertIsNone(result["end"])
+
+    def test_units_and_counts(self):
+        for policy, answer, expected in [
+            ("The warranty lasts two years.", "The warranty lasts 24 months.", "supported"),
+            ("Service takes 60 minutes.", "Service takes one hour.", "supported"),
+            ("The trial lasts 14 days.", "The trial lasts two weeks.", "supported"),
+            ("Each booking includes one meal.", "Each booking includes two meals.", "contradicted"),
+            ("Late checkout costs $20.", "There is a $30 fee for late checkout.", "contradicted"),
+            ("Only members get free entry.", "Anyone can enter for free.", "contradicted"),
+        ]:
+            with self.subTest(policy=policy):
+                result = check(policy, answer)["results"][0]
+                self.assertEqual(result["verdict"], expected)
+                self.assertEqual(result["evidence"], policy)
 
     def test_shared_subject_and_numbered_list(self):
         report = check("[required] 1. Returns are accepted within 30 days.",

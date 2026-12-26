@@ -1,0 +1,182 @@
+[
+  {
+    "id": "theatre-tickets",
+    "reference": "The box office closes at 6 pm. Balcony tickets cost $32. Late arrivals must wait until the interval to enter. Wheelchair spaces can be reserved by phone.",
+    "claims": [
+      { "text": "Balcony tickets cost $25.", "expected": "contradicted" },
+      { "text": "You can book a wheelchair space over the phone.", "expected": "supported" },
+      { "text": "Balcony tickets include a printed programme.", "expected": "unsupported" },
+      { "text": "The box office closes at 6 pm.", "expected": "supported" },
+      { "text": "You can reserve a wheelchair space online.", "expected": "unsupported" },
+      { "text": "Late arrivals can enter before the interval.", "expected": "contradicted" }
+    ]
+  },
+  {
+    "id": "broadband-setup",
+    "reference": "Standard installation costs $40. A technician brings the router to your home. New customers can choose a Saturday appointment. The technician cannot move existing wall sockets.",
+    "claims": [
+      { "text": "The technician cannot move existing wall sockets.", "expected": "supported" },
+      { "text": "Evening appointments are available.", "expected": "unsupported" },
+      { "text": "Standard installation costs $60.", "expected": "contradicted" },
+      { "text": "Existing customers can choose a Saturday appointment.", "expected": "unsupported" },
+      { "text": "The technician can move existing wall sockets.", "expected": "contradicted" },
+      { "text": "Your router is brought to your home by a technician.", "expected": "supported" }
+    ]
+  },
+  {
+    "id": "clothing-alterations",
+    "reference": "Trouser hemming takes 3 business days. Fittings are by appointment only. The tailor keeps the original buttons for you. Silk garments are not accepted.",
+    "claims": [
+      { "text": "The tailor offers same-day jacket repairs.", "expected": "unsupported" },
+      { "text": "Silk garments are accepted.", "expected": "contradicted" },
+      { "text": "You need an appointment for a fitting.", "expected": "supported" },
+      { "text": "Trouser hemming takes 3 working days.", "expected": "supported" },
+      { "text": "You can walk in for a fitting without an appointment.", "expected": "contradicted" },
+      { "text": "The shop sells sewing machines.", "expected": "unsupported" }
+    ]
+  },
+  {
+    "id": "city-transit-pass",
+    "reference": "A weekly pass costs $24. The pass covers all city buses. Airport express trains are excluded from the pass. Students can collect their passes at the campus kiosk.",
+    "claims": [
+      { "text": "A weekly pass costs $24.", "expected": "supported" },
+      { "text": "A weekly pass costs $42.", "expected": "contradicted" },
+      { "text": "The pass includes airport express trains.", "expected": "contradicted" },
+      { "text": "All passengers can collect their passes at the campus kiosk.", "expected": "unsupported" },
+      { "text": "You can use the pass on every city bus.", "expected": "supported" },
+      { "text": "The kiosk accepts cash.", "expected": "unsupported" }
+    ]
+  },
+  {
+    "id": "produce-box",
+    "reference": "Weekly boxes are packed on Thursdays. The small box contains exactly 6 portions of fruit. Customers can skip a week at no charge. Customers cannot choose individual fruits.",
+    "claims": [
+      { "text": "Customers can choose individual fruits.", "expected": "contradicted" },
+      { "text": "The large box contains exactly 6 portions of fruit.", "expected": "unsupported" },
+      { "text": "Skipping a week is free.", "expected": "supported" },
+      { "text": "Weekly boxes are packed on Thursdays.", "expected": "supported" },
+      { "text": "All the fruit is grown locally.", "expected": "unsupported" },
+      { "text": "The small box contains exactly 8 portions of fruit.", "expected": "contradicted" }
+    ]
+  },
+  {
+    "id": "rehearsal-rooms",
+    "reference": "Room hire costs $15 per hour. Every room has a piano. Food is not allowed in the rehearsal rooms. The front desk lends music stands on request.",
+    "claims": [
+      { "text": "The front desk lends guitar cables on request.", "expected": "unsupported" },
+      { "text": "Every room has a piano.", "expected": "supported" },
+      { "text": "Food is allowed in the rehearsal rooms.", "expected": "contradicted" },
+      { "text": "The building has a lift.", "expected": "unsupported" },
+      { "text": "Room hire costs $20 per hour.", "expected": "contradicted" },
+      { "text": "You can borrow a music stand from the front desk.", "expected": "supported" }
+    ]
+  },
+  {
+    "id": "swimming-pool",
+    "reference": "The pool opens at 7 am on weekdays. Swim caps are required in the lap pool. Members may hire towels at reception. The diving board is closed for repairs.",
+    "claims": [
+      { "text": "The pool opens at 7 am on Sundays.", "expected": "unsupported" },
+      { "text": "The diving board is open for use.", "expected": "contradicted" },
+      { "text": "The pool opens at 7 am on weekdays.", "expected": "supported" },
+      { "text": "Members may hire towels free of charge.", "expected": "unsupported" },
+      { "text": "You must wear a swim cap in the lap pool.", "expected": "supported" },
+      { "text": "Swim caps are not required in the lap pool.", "expected": "contradicted" }
+    ]
+  },
+  {
+    "id": "furniture-assembly",
+    "reference": "Assembly is included with every wardrobe purchase. Customers must clear the work area before the installer arrives. The installer removes all cardboard packaging. The installer does not mount shelves on walls.",
+    "claims": [
+      { "text": "The installer removes all cardboard packaging.", "expected": "supported" },
+      { "text": "Assembly is included with every desk purchase.", "expected": "unsupported" },
+      { "text": "The installer mounts shelves on walls.", "expected": "contradicted" },
+      { "text": "All wardrobe purchases include assembly.", "expected": "supported" },
+      { "text": "The installer leaves all cardboard packaging behind.", "expected": "contradicted" },
+      { "text": "You can reschedule an installation by text message.", "expected": "unsupported" }
+    ]
+  },
+  {
+    "id": "board-game-shop",
+    "reference": "Sealed games can be returned within 14 days of purchase. Opened games cannot be returned. A receipt is required for every return. The shop sells replacement dice.",
+    "claims": [
+      { "text": "You can buy replacement dice at the shop.", "expected": "supported" },
+      { "text": "Opened games can be returned.", "expected": "contradicted" },
+      { "text": "The shop sells replacement playing cards.", "expected": "unsupported" },
+      { "text": "No receipt is needed for a return.", "expected": "contradicted" },
+      { "text": "The shop hosts game nights on Fridays.", "expected": "unsupported" },
+      { "text": "Sealed games can be returned within 14 days of purchase.", "expected": "supported" }
+    ]
+  },
+  {
+    "id": "campsite",
+    "reference": "Each tent pitch costs $28 per night. Drinking water is available at the entrance. Open fires are prohibited throughout the campsite. Premium pitches have electrical outlets.",
+    "claims": [
+      { "text": "Every pitch has an electrical outlet.", "expected": "unsupported" },
+      { "text": "Open fires are permitted throughout the campsite.", "expected": "contradicted" },
+      { "text": "You can get drinking water at the entrance.", "expected": "supported" },
+      { "text": "Each tent pitch costs $18 per night.", "expected": "contradicted" },
+      { "text": "Premium pitches have electrical outlets.", "expected": "supported" },
+      { "text": "The nearest supermarket closes at midnight.", "expected": "unsupported" }
+    ]
+  },
+  {
+    "id": "hair-salon",
+    "reference": "A fringe trim costs $9. The salon is closed on Mondays. Online bookings require a deposit. The salon provides a free consultation before a colour treatment.",
+    "claims": [
+      { "text": "The salon is open on Mondays.", "expected": "contradicted" },
+      { "text": "You need to pay a deposit to book online.", "expected": "supported" },
+      { "text": "Phone bookings require a deposit.", "expected": "unsupported" },
+      { "text": "A fringe trim costs $19.", "expected": "contradicted" },
+      { "text": "The salon provides a free consultation before a colour treatment.", "expected": "supported" },
+      { "text": "Deposits are refundable.", "expected": "unsupported" }
+    ]
+  },
+  {
+    "id": "electronics-recycling",
+    "reference": "The centre accepts broken laptops. The centre does not accept loose batteries. Recycling a monitor costs $8. Staff issue a recycling certificate on request.",
+    "claims": [
+      { "text": "Staff issue a recycling certificate on request.", "expected": "supported" },
+      { "text": "The centre accepts loose batteries.", "expected": "contradicted" },
+      { "text": "Staff erase all laptop data before recycling.", "expected": "unsupported" },
+      { "text": "The centre accepts broken printers.", "expected": "unsupported" },
+      { "text": "You can bring a broken laptop to the centre for recycling.", "expected": "supported" },
+      { "text": "Recycling a monitor costs $12.", "expected": "contradicted" }
+    ]
+  },
+  {
+    "id": "resident-parking",
+    "reference": "A resident permit is valid for 12 months. The permit is linked to one licence plate. Residents can renew their permit online. Permits are not valid in loading bays.",
+    "claims": [
+      { "text": "Residents can renew their permit online.", "expected": "supported" },
+      { "text": "Renewal reminders are sent by email.", "expected": "unsupported" },
+      { "text": "Permits are valid in loading bays.", "expected": "contradicted" },
+      { "text": "A resident permit is valid for 6 months.", "expected": "contradicted" },
+      { "text": "The council collects recycling on Tuesdays.", "expected": "unsupported" },
+      { "text": "Each permit is tied to a single licence plate.", "expected": "supported" }
+    ]
+  },
+  {
+    "id": "cake-orders",
+    "reference": "Custom cakes must be ordered at least 48 hours in advance. A standard birthday cake serves 10 people. The bakery writes a message on the cake at no extra cost. The bakery cannot guarantee a nut-free kitchen.",
+    "claims": [
+      { "text": "The birthday cake comes with candles.", "expected": "unsupported" },
+      { "text": "The bakery guarantees a nut-free kitchen.", "expected": "contradicted" },
+      { "text": "The bakery charges extra to write a message on the cake.", "expected": "contradicted" },
+      { "text": "The bakery adds a message to your cake for free.", "expected": "supported" },
+      { "text": "Custom cakes must be ordered at least 48 hours in advance.", "expected": "supported" },
+      { "text": "The bakery accepts custom cake orders through its website.", "expected": "unsupported" }
+    ]
+  },
+  {
+    "id": "laundrette",
+    "reference": "A standard wash cycle lasts 35 minutes. Detergent is included in the wash price. The machines accept debit cards. Cash payments are not accepted.",
+    "claims": [
+      { "text": "The machines accept credit cards.", "expected": "unsupported" },
+      { "text": "You can pay with a debit card.", "expected": "supported" },
+      { "text": "A standard wash cycle lasts 45 minutes.", "expected": "contradicted" },
+      { "text": "Detergent is included in the wash price.", "expected": "supported" },
+      { "text": "The laundrette has free Wi-Fi.", "expected": "unsupported" },
+      { "text": "Cash payments are accepted.", "expected": "contradicted" }
+    ]
+  }
+]

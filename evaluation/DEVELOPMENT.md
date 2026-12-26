@@ -5,7 +5,7 @@ Each claim is checked separately against its full policy. Zero or multiple verdi
 | Checker | Correct | Accuracy | Macro F1 |
 |---|---:|---:|---:|
 | JS baseline | 29/45 | 64.4% | 64.0% |
-| Hybrid | 42/45 | 93.3% | 93.4% |
+| Hybrid | 45/45 | 100.0% | 100.0% |
 
 ## JS baseline
 
@@ -27,24 +27,14 @@ Confusion matrix with expected labels in rows and predictions in columns.
 
 | Class | Precision | Recall | F1 |
 |---|---:|---:|---:|
-| supported | 100.0% | 86.7% | 92.9% |
-| contradicted | 100.0% | 93.3% | 96.6% |
-| unsupported | 83.3% | 100.0% | 90.9% |
+| supported | 100.0% | 100.0% | 100.0% |
+| contradicted | 100.0% | 100.0% | 100.0% |
+| unsupported | 100.0% | 100.0% | 100.0% |
 
 Confusion matrix with expected labels in rows and predictions in columns.
 
 | Expected | supported | contradicted | unsupported | split error |
 |---|---:|---:|---:|---:|
-| supported | 13 | 0 | 2 | 0 |
-| contradicted | 0 | 14 | 1 | 0 |
+| supported | 15 | 0 | 0 | 0 |
+| contradicted | 0 | 15 | 0 | 0 |
 | unsupported | 0 | 0 | 15 | 0 |
-
-### Incorrect claims
-
-Claim numbers start at 1 within each policy.
-
-| Policy and claim | Expected | Predicted |
-|---|---|---|
-| `coworking-pass#1` | supported | unsupported |
-| `photo-studio#3` | supported | unsupported |
-| `bike-rental#2` | contradicted | unsupported |

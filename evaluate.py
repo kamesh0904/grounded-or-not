@@ -84,7 +84,7 @@ def report(cases, systems, dataset):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", action="store_true", help="Also evaluate the JS checker using Node.js")
-    parser.add_argument("--dataset", choices=["cases", "holdout"], default="holdout")
+    parser.add_argument("--dataset", choices=["cases", "holdout", "blind"], default="blind")
     args = parser.parse_args()
     cases = load_cases(args.dataset)
     systems = {"JS baseline": baseline(cases)} if args.baseline else {}
