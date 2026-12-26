@@ -12,7 +12,7 @@ Run all seven [examples](web/examples.json) from a fresh clone with Python 3.11â
 python run.py
 ```
 
-The first run installs [dependencies](requirements.txt) in `.venv` and downloads about 96 MB of model files into `.models`. This can take several minutes. Later runs work offline. No API key or GPU is needed.
+The first run installs [dependencies](requirements.txt) in `.venv` and downloads about 96 MB of model files into `.models`. This can take several minutes. The downloader retries interrupted transfers and verifies each file against its pinned SHA-256 checksum. Later runs work offline. No API key or GPU is needed.
 
 For a quick code review, start with [`check` and `decide`](checker.py). To try the original [rules-only baseline](baseline/checker.mjs) without downloads, run `node cli.mjs` with Node.js 22+.
 
