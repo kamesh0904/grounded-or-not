@@ -1,22 +1,37 @@
-// Split independent statements without cutting decimals or lists like "bags and shoes".
+// Periods in prices have no following space. A numbered list marker may
+// appear by itself after splitting, so discard those markers as well.
 function statements(text) {
   return text.split(/(?:\r?\n|;|(?<=[.!?])\s+)+/)
-    .map(line => line.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim())
+    .map(line => line.replace(/^\s*(?:[-*•]|\d+[.)])(?:\s+|$)/, '').trim())
     .filter(Boolean)
-    .flatMap(line => {
-      if (/\b(if|unless|when|only|provided|except|until)\b/i.test(line)) return [line];
-      const verb = /\S+\s+(?:is|are|can|will|must|may|takes?|lasts?|costs?|ships?|requires?|includes?|does|do|has|have)\b/i;
-      const parts = line.split(/(,?\s+(?:and|but|however,?)\s+)/i);
-      const clauses = [parts[0]];
-      for (let i = 1; i < parts.length; i += 2) {
-        if (verb.test(clauses.at(-1)) && verb.test(parts[i + 1])) {
-          clauses.push(parts[i + 1]);
-        } else {
-          clauses[clauses.length - 1] += parts[i] + parts[i + 1];
-        }
-      }
-      return clauses;
-    });
+    .flatMap(splitClauses);
+}
+
+function splitClauses(line) {
+  // A trailing condition may apply to both sides of "and".
+  if (/\b(if|unless|when|only|provided|except|until)\b/i.test(line)) return [fact(line)];
+
+  const verb = /\S+\s+(?:is|are|can|will|must|may|takes?|lasts?|costs?|ships?|requires?|includes?|does|do|has|have)\b/i;
+  const action = /^(?:get|receive|request|return|cancel|exchange|track|keep|use)\s+/i;
+  const parts = line.split(/(,?\s+(?:and|but|however,?)\s+)/i);
+  const clauses = [];
+  let text = parts[0];
+  let prefix = '';
+  for (let i = 1; i < parts.length; i += 2) {
+    const next = parts[i + 1];
+    // In "You can cancel and get a refund", carry "You can" into
+    // the comparison while keeping the original words in the report.
+    const subject = (prefix + text).match(/^(?:you|customers|members) (?:can|may) (?!not\b)/i)?.[0];
+    const independent = verb.test(prefix + text) && verb.test(next);
+    if (!independent && !(subject && action.test(next))) {
+      text += parts[i] + next;
+      continue;
+    }
+    clauses.push(fact(text, prefix));
+    prefix = independent ? '' : subject;
+    text = next;
+  }
+  return [...clauses, fact(text, prefix)];
 }
 
 // Keep order, numbers, currencies, units and qualifiers. Only rewrite a few
@@ -31,6 +46,8 @@ function normalize(text) {
     .replace(/\b(?:at no (?:cost|charge)|free of charge)\b/g, 'free')
     .replace(/\bworking days\b/g, 'business days')
     .replace(/\bpermitted\b/g, 'allowed')
+    .replace(/\bnon-?refundable\b/g, 'not refundable')
+    .replace(/^(?:you|customers) (?:can|may) return items within\b/, 'returns are accepted within')
     .replace(/[.!]+$/, '')
     .replace(/(?<=\d),(?=\d{3}\b)/g, '').replace(/,/g, ' ')
     .replace(/\b(\d+)\.(\d*?)0+\b/g, (_, whole, fraction) =>
@@ -38,8 +55,8 @@ function normalize(text) {
     .replace(/\s+/g, ' ').trim();
 }
 
-function fact(text) {
-  const key = normalize(text);
+function fact(text, prefix = '') {
+  const key = normalize(prefix + text);
   return { text, key, words: new Set(key.split(' ')) };
 }
 
@@ -47,6 +64,8 @@ function conflict(a, b) {
   // Only call a conflict when everything else matches.
   const positive = s => s.replace(/\b(is|are|do|does|can|will|may|must) not /, '$1 ');
   if (positive(a) === b || positive(b) === a) return 'The claim reverses the policy’s wording.';
+  // Two different bounds can both hold. Leave these for human review.
+  if (/\b(up to|at least|at most|over|under|more than|less than|minimum|maximum)\b/.test(a)) return;
   const numbers = /\d+(?:\.\d+)?/g;
   if (a.match(numbers)?.length === 1 && b.match(numbers)?.length === 1 &&
       a.replace(numbers, '#') === b.replace(numbers, '#')) {
@@ -79,11 +98,11 @@ export function check(reference, answer) {
 
   const facts = reference.split(/\r?\n/).flatMap(line => {
     const required = /^\s*\[required\]\s*/i;
-    return statements(line.replace(required, '')).map(text => ({
-      ...fact(text), required: required.test(line)
+    return statements(line.replace(required, '')).map(statement => ({
+      ...statement, required: required.test(line)
     }));
   });
-  const claims = statements(answer).map(fact);
+  const claims = statements(answer);
   if (!facts.length || !claims.length) throw new Error('Each input needs at least one statement.');
 
   const results = claims.map(claim => {

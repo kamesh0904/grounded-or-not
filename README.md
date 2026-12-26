@@ -10,7 +10,7 @@ Use Node.js 22 or newer. No package installation, API keys or model downloads ar
 node cli.mjs
 ```
 
-This runs all six [examples](web/examples.mjs). The first uses a shipping policy that allows returns within 30 days of delivery.
+This prints the policy, answer and verdicts for six [examples](web/examples.mjs). The first uses a shipping policy that allows returns within 30 days of delivery.
 
 | Answer claim | Verdict | Why |
 | --- | --- | --- |
@@ -18,10 +18,18 @@ This runs all six [examples](web/examples.mjs). The first uses a shipping policy
 | Returns are accepted within 60 days of delivery. | Contradicted | The policy gives 30 days. |
 | Exchanges are free. | Unsupported | The policy says nothing about exchanges. |
 
+Try a mixed answer in one sentence. The return window is supported. The free replacement is unsupported.
+
+```sh
+node cli.mjs --text "Returns are accepted within 30 days." "You can return items within 30 days and get a free replacement."
+```
+
+Both `--text` and file input print JSON. Each result includes the original claim, a verdict, a reason and the supporting or conflicting passage. An unsupported claim has `evidence: null`.
+
 | To do this | Run |
 | --- | --- |
 | Check two UTF-8 files and print JSON | `node cli.mjs reference.txt answer.txt` |
-| Run the [tests](test/checker.test.mjs) | `node --test` |
+| Run the [tests](test/) | `node --test` |
 | Try the browser demo at [localhost](http://127.0.0.1:5173) | `node server.mjs` |
 
 The demo runs the same [check function](web/checker.mjs) in your browser. The server only serves static files. You can also import the function directly.
@@ -37,18 +45,22 @@ console.log(missing);            // ['A receipt is required.']
 
 ## How it decides
 
-1. Split both inputs on sentence boundaries, line breaks and semicolons. Split a few joined clauses when both sides contain a recognizable verb. Keep conditional sentences together.
+1. Split both inputs on sentence boundaries, line breaks and semicolons. Handle a few joined clauses, including shared subjects like “You can cancel and get a refund”. Keep common conditions like “if” attached.
 2. Compare whole statements in order after normalizing case, punctuation, number formatting and a short list of equivalent expressions. An exact match after normalization is **supported**.
-3. If only a negation or a single number changes, flag the claim as **contradicted**.
+3. Flag a reversed negation or a single changed number in otherwise matching text as **contradicted**. Skip the number rule for expressions like “up to” or “at least” because two different bounds can both hold.
 4. Everything else is **unsupported**, including off-topic claims. Word overlap can suggest a nearby passage for review. It never establishes support.
 
 Start a reference line with `[required]` to mark its facts as mandatory. The `missing` list includes required facts that have no supported match, even if the answer mentions them incorrectly. This lets the policy author decide what matters for a particular question.
 
 ## Where it fails and what I'd change
 
-“Send it back within a month” can be a reasonable paraphrase of “Returns are accepted within 30 days”, but this checker will flag it for review. It can also overstate a conflict. If a policy says “Delivery takes up to 5 days”, a claim of “up to 4 days” makes a stronger promise that the policy doesn't establish. The number rule treats that as a contradiction. Abbreviations and long sentences with several conditions can also confuse the splitter.
+The checker misses paraphrases outside its small rule set. For example, “We cover the cost of postage” and “Shipping is free” could convey the same policy. It also reads sentences in isolation. If the policy says “Shipping is free. This applies only to members.” the first sentence alone can lead to a misleading supported verdict.
 
-I'd start by testing pairs of exact amounts, upper bounds and lower bounds. Then I'd make the number rule compare those bounds, so it can distinguish an unsupported promise from an incompatible fee.
+I'd change how it handles exceptions first. I'd test policies with restrictions in the next sentence and keep those restrictions with the evidence. A missed match can be reviewed, but a false positive can send a customer a promise the business never made.
+
+## How I checked it
+
+I used Codex to build the CLI and run the examples. Trying a numbered policy exposed a bug where `1.` got its own verdict. A second check exposed the mixed sentence above, where one invented promise hid the valid return window. Both cases now have regression tests. The tests also check that dropping a condition, changing a fee or reversing who pays whom cannot pass as supported.
 
 ## Optional Google Cloud Run deployment
 
